@@ -86,17 +86,41 @@ footer a{position:static;order:-1}
 @media(max-width:370px){.folio i{display:none}.folio,.transport{font-size:7px}}
 
 
-#universe .film{background:transparent}
-#universe .film:not(.cover){outline:0}
-#universe .film:not(.cover) video{animation:project .55s both}
-@keyframes project{from{clip-path:inset(0 42%)}to{clip-path:inset(0)}}
-@media(min-width:761px) and (min-aspect-ratio:4/5){
-#universe .film:not(.cover){grid-column:1/-1;z-index:2}
-#universe .film:not(.cover)~.intro{visibility:hidden}
+/* Two stable layers keep the last frame in place while the print returns. */
+#universe .film{background:transparent;outline:0;pointer-events:none;z-index:2}
+#universe .film:before{content:none}
+#universe .film video{
+  object-fit:contain;pointer-events:auto;
+  opacity:1;visibility:visible;
+  transition:opacity .6s ease-in-out,visibility 0s;
 }
-@media(max-width:760px),(max-aspect-ratio:4/5){
-#universe .film:not(.cover){border-block:1px solid var(--line)}
+#universe .film.cover video{
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .94s cubic-bezier(.37,0,.34,1),visibility 0s .94s;
 }
-@media(prefers-reduced-motion:reduce){#universe .film:not(.cover) video{animation:none}}
+#universe .open-cover{
+  display:block;position:absolute;inset:0;width:100%;height:100%;
+  background:url(floriq-garden.webp) center/cover;
+  outline:1px solid var(--line);outline-offset:4px;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .48s ease,visibility 0s .48s;
+}
+#universe .cover .open-cover{
+  opacity:1;visibility:visible;pointer-events:auto;
+  transition:opacity 1.04s cubic-bezier(.4,0,.28,1) .24s,visibility 0s;
+}
+#universe .open-cover:focus-visible{outline:2px solid var(--red)}
+@media(min-width:761px) and (aspect-ratio > 4/5){
+  #universe .film{grid-column:1/-1}
+  #universe .open-cover{left:calc(37% + 2.5vw);width:auto}
+  #universe .intro{transition:opacity .88s ease-in-out .38s,visibility 0s}
+  #universe .film:not(.cover)~.intro{
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .35s ease,visibility 0s .35s;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #universe .film video,#universe .open-cover,#universe .intro{transition:none!important}
+}
 
 
